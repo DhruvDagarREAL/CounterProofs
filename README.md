@@ -1,0 +1,67 @@
+# CounterProof
+
+[Watch the 2½-minute demo](docs/CounterProof-demo.mp4) · [MIT License](LICENSE) · [AI assistance](docs/ai-use.md)
+
+Can a wrong algebra rule pass two tests? At x = 0, both sides of (x + 3)² = x² + 9 give 9. At x = 2, adding 12 fixes the numbers. Try that repair at x = 1 and the right side overshoots by 6.
+
+CounterProof is a browser-based math lab for students. It pairs an editable polynomial checker with a square model, independent practice and four guided experiments in functions, sine, cosine and coordinate geometry.
+
+![The square at x = 1. The proposed repair adds 12 while the two strips total 6.](docs/counterproof.png)
+
+## Run locally
+
+Tested on Windows with Node 26.13.1 and npm 11.20.0. Run these commands from the project root in PowerShell. The install needs registry access or a populated npm cache.
+
+```powershell
+npm.cmd ci
+npm.cmd run build
+npm.cmd exec -- vite preview --outDir dist/site --port 4188 --strictPort
+```
+
+Open [the local preview](http://localhost:4188/). Stop the server with Ctrl+C. For development, use `npm.cmd run dev` and open the address Vite prints. The static site lives in `dist/site` and uses relative asset paths.
+
+## Try the experiment in 30 seconds
+
+1. In Algebra, pin x = 0, set x to 2 and pin again. Compare 25 with 13.
+2. Choose **Explore the square**. Select both gold strips. Each contributes 6.
+3. Enter `12`, choose **Check repair**, then **Test x = 1**. The two values become 16 and 22.
+4. Replace the term with `3x+3x`. Check again to verify the identity for every real x. Choose **Try a fresh question** to see how first attempts and hints are recorded.
+
+## How the checker works
+
+```mermaid
+flowchart TD
+ A[Expression] --> B[Bounded parser]
+ B --> C[Syntax tree]
+ C --> D[Exact integer coefficients]
+ C --> E[Independent substitution]
+ D --> F{Left minus right is zero?}
+ F -->|Yes| G[Verified identity]
+ F -->|No| H[Try integers from 0 through degree]
+ H --> I[Check witness against both trees]
+ E --> I
+ I --> J[Report unequal values]
+```
+
+The [math engine](src/math/index.ts) stores the constant first. Squaring [3, 1] gives [9, 6, 1]. The two products contributing to 6 correspond to the two rectangles. Equal coefficients prove equality for all real x. A nonzero polynomial of degree d has at most d distinct roots, so d + 1 distinct integers suffice to find a counterexample. The [practice checker](src/lessons/practice.ts) also inspects syntax when a task specifically requests expansion or factorisation.
+
+- Enter x, integer literals 0–999, unary signs, addition, subtraction, products and literal powers 1–4. Examples include `2x`, `2(x+1)`, `x²` and `3×x`. Exponents bind before unary signs.
+- Each expression allows 120 characters, eight levels of parentheses, degree four at each operation and 4,096-bit intermediate coefficients. Division, functions, decimals, other variables and equation solving fall outside this editor. **Check steps** compares up to five rewrites in order.
+- Trial inputs range from −20 to 20. The [area lesson](src/lessons/square.ts) recognizes (ax+b)² against a²x²+b² for a = 1–3 and b = 1–6. Its diagram covers integer x from 0 to 10. It labels resizing beyond 2.
+- The [four additional labs](src/lessons/topics.ts) use preset claims, sliders and multiple-choice repairs. Trigonometric angles use degrees. Displayed samples may be rounded. Each claim has a mathematical rule for when a sample matches.
+
+## Verify the build
+
+```powershell
+npm.cmd test
+npx.cmd playwright install chromium firefox
+npm.cmd run test:browser
+```
+
+The first command rebuilds and runs Node tests. Playwright uses port 4173 and reuses an existing preview there. Stop any unrelated server on that port first. See [QA evidence](docs/phase-5-qa.md) and the [release review](docs/release.md).
+
+## Privacy and credits
+
+The app keeps attempts in page memory. Reload to clear them. Topic navigation uses a topic name in the URL. The app bundles fonts and code locally and runs without accounts, tracking, a backend or runtime AI. Load the site while connected. Offline reopening is unreliable.
+
+Built with TypeScript, React, Vite, Lucide, DM Sans, Space Grotesk and Kalam. Tests use Node, Playwright and axe. See [license notices](docs/third-party-notices.txt), [research and decisions](phase-0/decision-log.md) and [AI assistance](docs/ai-use.md). Student learning outcomes remain unmeasured.

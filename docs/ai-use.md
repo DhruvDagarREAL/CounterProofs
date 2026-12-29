@@ -1,0 +1,9 @@
+# AI assistance and contributions
+
+The project owner supplied the CounterProof brief, directed the phase sequence, reported difficulty finding the area view and requested expanded animation and at least five topics including functions, sine and cosine.
+
+ChatGPT and Codex assisted with planning and research review. Codex generated substantial portions of the TypeScript checker, React interface, SVG illustrations, guided lessons, tests, documentation and demo materials. It ran automated checks and corrected defects, including multiline paste handling. Codex selected coordinate geometry for the fifth topic.
+
+The demo uses a scripted Playwright session with fictional inputs, Microsoft Zira synthetic narration and captions. The application evaluates math locally. It sends no student work to an AI model.
+
+Before submission, the entrant should add any personally performed implementation, review or testing they can describe, identify prior work and credit any further resources. The current record makes no claim about independent manual testing by the entrant.

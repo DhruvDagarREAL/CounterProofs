@@ -1,0 +1,261 @@
+.practice-link {
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: #5632b3;
+  background: #f0ebff;
+}
+.practice h1:focus,
+.intro h1:focus {
+  outline: none;
+}
+.practice .layout {
+  align-items: start;
+}
+.practice .intro {
+  padding: 34px 0;
+}
+.task {
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.task .paper {
+  padding: 23px 16px 26px;
+  gap: 10px;
+}
+.task .paper p {
+  font-weight: 650;
+  color: #56526b;
+}
+.task .paper strong {
+  font: 700 clamp(26px, 3.2vw, 38px) var(--title);
+  letter-spacing: -1px;
+}
+.task .paper strong span {
+  color: var(--purple);
+  padding-inline: 6px;
+}
+.task form {
+  padding: 24px 30px 28px;
+}
+.task label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 17px;
+}
+.task input,
+.task textarea {
+  display: block;
+  width: 100%;
+  border: 1.5px solid #b6afc9;
+  border-radius: 10px;
+  margin-top: 7px;
+  padding: 11px 13px;
+  font:
+    500 18px 'DM Sans Variable',
+    sans-serif;
+}
+.task textarea {
+  font-size: 16px;
+  resize: vertical;
+  color: inherit;
+  min-height: 65px;
+}
+.task label.test-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.task .test-value input {
+  width: 110px;
+  text-align: center;
+  margin: 0 0 0 auto;
+  font-size: 16px;
+}
+.task small {
+  display: inline;
+  font-weight: 450;
+  color: #645d74;
+  font-size: 14px;
+  margin: 0;
+}
+.task .primary {
+  margin: 0;
+  padding-inline: 20px;
+  font-size: 16px;
+  height: 46px;
+}
+.record {
+  background: #fff5c9;
+  overflow-wrap: anywhere;
+}
+.practice aside p,
+.task .patch-result p {
+  line-height: 1.5;
+  margin-top: 6px;
+}
+.record .answer-snapshot {
+  font: 700 21px var(--title);
+  margin: 0 0 10px;
+}
+.record-stats {
+  padding-top: 15px;
+  margin-top: 16px;
+  border-top: 1px dashed #b9a568;
+  display: flex;
+  gap: 10px 22px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.support button {
+  justify-content: start;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: #5632b3;
+  width: 100%;
+  padding: 11px;
+  margin-top: 10px;
+  font-size: 15px;
+}
+.model-answer {
+  border-top: 1px dashed #c9bfdc;
+  margin-top: 16px;
+  padding-top: 14px;
+}
+.sign-work {
+  padding: 26px;
+  line-height: 1.5;
+}
+.sign-work h3 {
+  margin: 22px 0 6px;
+}
+.sign-work .primary {
+  margin-left: 0;
+}
+.sign-hint {
+  margin-top: 15px;
+}
+.signs,
+.compare,
+.sign-trial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  font: 700 clamp(20px, 2.4vw, 27px) var(--title);
+  margin: 18px 0;
+  flex-wrap: wrap;
+}
+.compare span {
+  flex: auto;
+  text-align: center;
+  padding: 14px 4px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+}
+.compare em,
+.compare mark {
+  color: inherit;
+  font-style: normal;
+  border-radius: 4px;
+  padding: 0 3px;
+  background: #ffea9a;
+}
+.compare em {
+  background: #e7dcff;
+}
+.signs select {
+  font: inherit;
+  color: var(--purple);
+  text-align: center;
+  border: 1px solid var(--ink);
+  border-radius: 9px;
+  background: #f5f2ff;
+  cursor: pointer;
+  padding: 7px;
+}
+.sign-trial {
+  justify-content: space-between;
+  border: 1px dashed #b9a568;
+  border-radius: 10px;
+  padding: 12px;
+  background: #fffbed;
+  font-size: 21px;
+}
+@media (max-width: 780px) {
+  .practice .layout {
+    align-items: stretch;
+  }
+  .task form {
+    padding: 20px 17px;
+  }
+  .practice-link {
+    padding: 8px;
+    gap: 5px;
+  }
+  .bar {
+    gap: 8px;
+  }
+  .practice .intro img {
+    width: 68px;
+  }
+}
+@media (max-width: 540px) {
+  .bar {
+    flex-wrap: wrap;
+    min-height: 64px;
+    height: auto;
+    padding: 10px 12px;
+  }
+  .practice-link svg,
+  .bar .reset svg {
+    display: none;
+  }
+  .bar .reset,
+  .practice-link {
+    font-size: 13px;
+    padding: 6px;
+  }
+  .bar {
+    gap: 5px;
+  }
+  .bar .brand {
+    font-size: 18px;
+    gap: 6px;
+  }
+  .bar .brand span {
+    height: 26px;
+    width: 26px;
+  }
+  .sign-work {
+    padding: 18px 12px;
+  }
+  .signs,
+  .compare {
+    gap: 8px;
+  }
+  .signs select {
+    padding: 5px;
+  }
+  .task label.test-value {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .task .test-value input {
+    grid-row: 1/3;
+    grid-column: 2;
+    width: 102px;
+    padding-inline: 6px;
+  }
+  .task .test-value input {
+    margin: 0;
+  }
+  .practice .intro p {
+    font-size: 14px;
+  }
+  .task .primary {
+    width: 100%;
+  }
+}

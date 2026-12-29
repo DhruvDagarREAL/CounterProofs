@@ -1,0 +1,122 @@
+import { test, expect } from '@playwright/test'
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/')
+})
+const button = (page, name) => page.getByRole('button', { name, exact: true })
+async function submit(page, draft) {
+  await page.getByLabel('Repair term').fill(draft)
+  await page.getByLabel('Repair term').press('Enter')
+}
+async function edit(page, l, r, x) {
+  await page.getByLabel('Left expression').fill(l)
+  await page.getByLabel('Right expression').fill(r)
+  await page.getByLabel('Trial x').fill(x)
+}
+
+test('find both strips, test a constant and repair without losing the claim', async ({ page }) => {
+  await button(page, 'Pin trial').click()
+  await page.getByLabel('Trial x').fill('2')
+  await page.getByRole('link', { name: 'Explore the square' }).click()
+  await expect(page.locator('.scale')).toContainText('5 × 5 = 25')
+  const strips = page.locator('.strip-shape')
+  await strips.first().click()
+  await expect(page.locator('.lit')).toHaveText(['x', '3'])
+  await page.locator('.piece').last().press('Enter')
+  await expect(page.locator('.lit')).toHaveText(['3', 'x'])
+  await expect(page.locator('.strip-total')).toContainText('3x + 3x = 12 square units')
+  await page.locator('.try-patch').click()
+  await button(page, 'Check repair').click()
+  await expect(page.locator('.patch-summary')).toContainText('25 = 25 at x = 2')
+  const width = await strips.first().locator('rect').first().getAttribute('width')
+  await button(page, 'Test x = 1').click()
+  expect(Number(await strips.first().locator('rect').first().getAttribute('width'))).toBe(
+    Number(width) / 2,
+  )
+  await expect(page.locator('#patch')).toHaveValue('12')
+  await expect(page.locator('.patch-summary')).toContainText('16 ≠ 22 at x = 1')
+  await expect(page.locator('.patch-result')).toContainText('−6. Overcount by 6')
+  await expect(page.locator('.numbers strong')).toHaveText(['16', '10'])
+  await expect(page.locator('.saved')).toContainText('9 = 9')
+  for (const answer of ['3x + 3x', '2(3x)', '6x']) {
+    await submit(page, answer)
+    await expect(page.locator('.success')).toContainText('Verified for every real x')
+    await expect(page.locator('.success')).toContainText('[9, 6, 1]')
+  }
+  await button(page, 'Reset').click()
+  await expect(page.locator('#patch')).toHaveValue('')
+  await expect(page.locator('.patch-result')).toHaveCount(0)
+  await expect(page.locator('.pieces h3')).toContainText('0 / 2')
+})
+
+test('new coefficients, invalid repairs and fallback after an edit', async ({ page }) => {
+  await edit(page, '(2x+3)²', '9+4x²', '2')
+  await expect(page.locator('.strip-total')).toContainText('24 square units')
+  await submit(page, '24')
+  await button(page, 'Test x = 1').click()
+  await expect(page.locator('.patch-summary')).toContainText('25 ≠ 37')
+  for (const draft of ['', '12x=0', '12x+', 'x^5']) {
+    await submit(page, draft)
+    await expect(page.locator('.work .error')).toBeVisible()
+    await expect(page.locator('.patch-summary')).toHaveCount(0)
+  }
+  await submit(page, '2(6x)')
+  await expect(page.locator('.success')).toContainText('4x² + 12x + 9')
+  await page.getByLabel('Right expression').fill('4x²+9+24')
+  await expect(page.locator('#square')).toHaveCount(0)
+  await page.getByLabel('Trial x').fill('2')
+  await expect(page.locator('.numbers strong')).toHaveText(['49', '49'])
+  await button(page, 'View exact proof').click()
+  await expect(page.getByRole('dialog')).toContainText('Not true for every real x')
+  await page.keyboard.press('Escape')
+  await edit(page, 'x^3+x', 'x³', '2')
+  await expect(page.locator('#square')).toHaveCount(0)
+  await expect(page.locator('.numbers strong')).toHaveText(['10', '8'])
+})
+
+test('collapsed regions, signed comparison and restoration at the bounds', async ({ page }) => {
+  const x = page.getByLabel('Trial x')
+  await expect(page.locator('.canvas .area-value')).toHaveText(['9'])
+  await expect(page.locator('.strip-shape')).toHaveCount(0)
+  await expect(page.locator('.piece small')).toHaveText(['0 × 3 = 0', '3 × 0 = 0'])
+  await button(page, 'Try x = 2').click()
+  await submit(page, '12')
+  await x.fill('-2')
+  await expect(page.locator('.canvas')).toHaveCount(0)
+  await expect(page.locator('.no-square')).toContainText('negative length')
+  await expect(page.locator('.patch-result')).toContainText('Overcount by 24')
+  await x.fill('11')
+  await expect(page.locator('.canvas')).toHaveCount(0)
+  await button(page, 'Decrease model x').click()
+  await expect(page.locator('.scale')).toContainText('169 square units')
+  await expect(page.locator('.patch-result')).toContainText('Short by 48')
+  await x.fill('')
+  await expect(page.locator('.patch-summary')).toHaveCount(0)
+  await expect(button(page, 'Check repair')).toBeDisabled()
+  await x.fill('2')
+  await expect(page.locator('.patch-summary')).toContainText('25 = 25')
+})
+
+test('tiny pieces have keyboard alternatives on a narrow screen with reduced motion', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await edit(page, '(3x+1)²', '9x²+1', '10')
+  await expect(page.locator('.canvas rect').first()).toHaveCSS('transition-duration', '0s')
+  await expect(page.locator('.piece small')).toHaveText(['30 × 1 = 30', '1 × 30 = 30'])
+  await expect(page.locator('.canvas small')).toHaveText('Rescaled to fit')
+  await page.locator('.piece').first().focus()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Space')
+  await expect(page.locator('.pieces h3')).toContainText('2 / 2')
+  await page.keyboard.press('Tab')
+  await expect(page.locator('#patch')).toBeFocused()
+  await submit(page, '6x')
+  await expect(page.locator('.success')).toContainText('9x² + 6x + 1')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.getByLabel('Reduce motion').check()
+  await expect(page.locator('.strip-shape rect').first()).toHaveCSS('transition-duration', '0s')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+})
