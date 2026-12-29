@@ -13,6 +13,7 @@ import {
 import { grade, testClaim, type squareQuestion } from '../lessons/practice.js'
 import { Signs } from './Signs.js'
 import { Adaptive } from './Adaptive.js'
+import { Formula } from './Formula.js'
 import { Challenge } from './Challenge.js'
 import { Report } from './Report.js'
 import { recommendation, summarize, type Submission } from '../lessons/report.js'
@@ -277,7 +278,7 @@ function QuestionTask({
               <>
                 <p>Does this hold for every x?</p>
                 <strong>
-                  {target} <span>=</span> {claim}
+                  <Formula>{target}</Formula> <span>=</span> <Formula>{claim}</Formula>
                 </strong>
               </>
             )}

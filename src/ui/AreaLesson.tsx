@@ -10,6 +10,7 @@ import {
   Shrink,
 } from 'lucide-react'
 import { areas, checkRepair, patchedTrial, type Lesson } from '../lessons/square.js'
+import { Formula } from './Formula.js'
 
 type Model = NonNullable<ReturnType<typeof areas>>
 type Strip = 'Top' | 'Side'
@@ -23,6 +24,33 @@ type Props = {
 }
 const term = (a: number) => (a === 1 ? 'x' : a + 'x')
 const signed = (v: bigint) => String(v).replace('-', '−')
+
+function RepairBars({ model, residual, reference }: {
+  model: Model
+  residual: bigint
+  reference: number
+}) {
+  const strips = model.strip * 2
+  const patch = BigInt(strips) - residual
+  // Show lengths only for nonnegative, drawable quantities. The verdict
+  // always uses the exact residual, including outside this visual range.
+  if (patch < 0n || patch > 999n) return null
+  const scale = Math.max(reference, strips, Number(patch))
+  return (
+    <div className="repair-bars">
+      <div>
+        <span>Gold strips</span>
+        <div aria-hidden="true"><i style={{ width: strips / scale * 100 + '%' }} /></div>
+        <b>{model.strip} + {model.strip}</b>
+      </div>
+      <div>
+        <span>Your term</span>
+        <div aria-hidden="true"><i style={{ width: Number(patch) / scale * 100 + '%' }} /></div>
+        <b>{String(patch)}</b>
+      </div>
+    </div>
+  )
+}
 
 function Square({
   lesson,
@@ -180,7 +208,7 @@ export function AreaLesson({ lesson, x, change, practice, reduce, setReduce }: P
   const ax = term(a)
   const baseline = term(a * a) + '² + ' + b * b
   const sum = '(' + ax + ' + ' + b + ')²'
-  const count = verified ? 2 : found.length
+  const count = found.length
   return (
     <section
       ref={section}
@@ -199,7 +227,7 @@ export function AreaLesson({ lesson, x, change, practice, reduce, setReduce }: P
                 : 'Explore the square'}
           </h2>
           <p>
-            {sum} = ({ax} + {b})({ax} + {b})
+            <Formula>{sum + ' = (' + ax + ' + ' + b + ')(' + ax + ' + ' + b + ')'}</Formula>
           </p>
         </div>
         <div className="area-controls">
@@ -283,12 +311,12 @@ export function AreaLesson({ lesson, x, change, practice, reduce, setReduce }: P
                     : x === 0
                       ? 'Why do they match?'
                       : 'Find both missing strips'}
-                <span>{count} / 2</span>
+                <span>{verified ? 'Verified' : count + ' / 2'}</span>
               </h3>
               <p>
                 {x === 0
                   ? 'Both strips have zero area here. Increase x to reveal them.'
-                  : count === 2
+                  : count === 2 || verified
                     ? 'Select a strip to highlight its two factors.'
                     : 'Select each strip to see its product in the expansion.'}
               </p>
@@ -331,7 +359,7 @@ export function AreaLesson({ lesson, x, change, practice, reduce, setReduce }: P
               })}
               <p className="strip-total">
                 Both strips{' '}
-                {count === 2 && (
+                {(count === 2 || verified) && (
                   <strong>
                     {term(a * b)} + {term(a * b)} ={' '}
                   </strong>
@@ -378,6 +406,9 @@ export function AreaLesson({ lesson, x, change, practice, reduce, setReduce }: P
               </button>
             )}
           </form>
+          {model && current && (
+            <RepairBars model={model} residual={current.residual} reference={4 * a * b} />
+          )}
           <div aria-live="polite">
             {repair?.status === 'error' && <p className="error">{repair.message}</p>}
             {current && repair?.status === 'different' && (
@@ -422,7 +453,7 @@ export function AreaLesson({ lesson, x, change, practice, reduce, setReduce }: P
                 </h4>
                 <p>
                   <b>
-                    {sum} = {term(a * a)}² + {term(2 * a * b)} + {b * b}
+                    <Formula>{sum + ' = ' + term(a * a) + '² + ' + term(2 * a * b) + ' + ' + b * b}</Formula>
                   </b>
                 </p>
                 <p>

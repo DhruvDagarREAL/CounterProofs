@@ -1,0 +1,358 @@
+.algebra .intro {
+  padding: 18px 0 22px;
+}
+.algebra .intro img {
+  width: 90px;
+}
+.algebra .intro p {
+  margin-top: 9px;
+}
+.algebra .layout {
+  align-items: start;
+}
+.algebra .experiment .paper {
+  padding-block: 22px 18px;
+}
+.algebra .equation input {
+  height: 61px;
+  font-size: clamp(24px, 2.6vw, 32px);
+}
+.reading {
+  margin-top: 12px;
+}
+.prediction {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+.prediction button {
+  border: 1px solid #c4b9df;
+  background: white;
+  border-radius: 10px;
+  flex: 1 1 auto;
+  font-size: 15px;
+  min-height: 44px;
+  padding: 6px;
+  gap: 6px;
+}
+.prediction button[aria-pressed=true] {
+  box-shadow: inset 0 0 0 1px var(--purple);
+  color: #492895;
+}
+.prediction button svg {
+  width: 17px;
+  flex: none;
+}
+.algebra .feedback {
+  min-height: 158px;
+  padding-top: 16px;
+}
+.algebra .numbers {
+  margin-bottom: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.algebra .numbers strong {
+  font-size: 56px;
+}
+.algebra .numbers strong.long-value {
+  font-size: 24px;
+  letter-spacing: 0;
+}
+.algebra .controls {
+  padding-block: 18px 10px;
+}
+.trial-actions {
+  display: flex;
+  gap: 6px 18px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.trial-actions button {
+  font-size: 14px;
+  margin: 0;
+  min-height: 38px;
+  border-radius: 8px;
+  padding: 4px 9px;
+}
+.compare-zero {
+  background: #f0ebff;
+  color: #5031aa;
+}
+.tools .proof {
+  border-left: 1px solid var(--line);
+}
+.algebra .tools > * {
+  padding-block: 14px;
+}
+.algebra aside {
+  gap: 18px;
+}
+.algebra .preview-square {
+  padding: 20px;
+}
+.preview-square h2, .pins h2 {
+  margin-bottom: 10px;
+}
+.preview-square > svg {
+  display: block;
+  width: min(100%, 270px);
+  margin: auto;
+}
+.preview-square text {
+  font: 700 16px var(--title);
+  fill: currentColor;
+  text-anchor: middle;
+}
+.preview-square p, .pin-note {
+  font-size: 15px;
+  line-height: 1.45;
+  margin-top: 10px;
+}
+.preview-square .explore {
+  border-radius: 10px;
+  justify-content: center;
+  margin-top: 14px;
+  padding: 12px;
+  color: white;
+  background: #603cc7;
+}
+.preview-square .explore:hover {
+  background: #4826a2;
+}
+.algebra aside .pins {
+  padding: 18px 20px;
+}
+.disproof {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-weight: 650;
+}
+.disproof svg {
+  flex: none;
+}
+.algebra .saved {
+  margin-top: 6px;
+  min-height: 42px;
+  padding: 6px 8px;
+  gap: 6px;
+}
+.saved button {
+  min-width: 30px;
+  min-height: 30px;
+}
+.saved small {
+  font-size: 12px;
+  margin-top: 0;
+}
+.algebra .reading, .paper strong, .patch-line span, .area-header p, .factors,
+.claim-work td, .adaptive td, .trial-pair, .saved {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+@media (max-width: 900px) {
+  .prediction button svg:first-child {
+    display: none;
+  }
+}
+@media (max-width: 780px) {
+  .algebra .layout {
+    align-items: stretch;
+  }
+  .algebra .intro img {
+    width: 65px;
+  }
+  .algebra .preview-square {
+    display: grid;
+    grid-template-columns: 1fr 42%;
+    align-items: center;
+    gap: 6px;
+    padding: 16px;
+  }
+  .preview-square > svg {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+  .preview-square .explore {
+    grid-column: 1 / -1;
+    margin-top: 5px;
+  }
+  .preview-square h2, .preview-square p {
+    margin: 0;
+  }
+  .preview-square h2 {
+    font-size: 20px;
+  }
+  .preview-square p {
+    font-size: 14px;
+  }
+  .preview-square text {
+    font-size: 21px;
+  }
+}
+@media (max-width: 540px) {
+  .algebra .intro {
+    padding: 16px 0;
+  }
+  .algebra h1 {
+    font-size: 30px;
+  }
+  .algebra .intro p {
+    font-size: 14px;
+  }
+  .algebra .experiment .paper {
+    padding: 16px 10px;
+  }
+  .algebra .equation input {
+    height: 50px;
+    font-size: clamp(17px, 5.7vw, 24px);
+  }
+  .prediction {
+    gap: 5px;
+    margin-top: 12px;
+  }
+  .prediction button {
+    font-size: 13px;
+    padding: 5px;
+    gap: 3px;
+    min-height: 40px;
+  }
+  .prediction button svg {
+    width: 13px;
+  }
+  .algebra .feedback {
+    min-height: 134px;
+    padding-top: 12px;
+  }
+  .algebra .numbers strong {
+    font-size: 43px;
+  }
+  .algebra .numbers {
+    margin-bottom: 9px;
+  }
+  .feedback small, .reading {
+    font-size: 13px;
+  }
+  .algebra .controls {
+    padding: 14px 6px 8px;
+  }
+  .trial-actions {
+    gap: 2px;
+    margin-top: 7px;
+  }
+  .trial-actions button {
+    font-size: 12px;
+    padding-inline: 5px;
+    gap: 4px;
+  }
+  .algebra .stepper button {
+    width: 39px;
+  }
+  .algebra .stepper input {
+    width: 49px;
+  }
+  .algebra .row .primary {
+    min-width: 96px;
+    gap: 5px;
+    font-size: 14px;
+  }
+  .algebra .tools > * {
+    padding: 13px 5px;
+  }
+}
+.repair-bars {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.repair-bars > div {
+  display: grid;
+  grid-template-columns: 78px 1fr 66px;
+  align-items: center;
+  gap: 8px;
+}
+.repair-bars b {
+  text-align: right;
+}
+.repair-bars > div > div {
+  border-radius: 4px;
+  background: #eeedf4;
+  overflow: hidden;
+}
+.repair-bars i {
+  display: block;
+  height: 15px;
+  background: #6944d7;
+}
+.repair-bars > div:first-child i {
+  background: linear-gradient(to right, #f5c255 49.5%, #81530a 49.5% 50.5%, #f5c255 50.5%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .repair-bars i {
+    transition: width 250ms ease;
+  }
+  .preview-square rect {
+    transition: x 250ms ease, y 250ms ease, width 250ms ease, height 250ms ease;
+  }
+  .preview-square svg > g > g {
+    transition: transform 250ms ease;
+  }
+}
+.formula {
+  font-family: 'Cambria Math', Cambria, Georgia, serif;
+  letter-spacing: normal;
+  font-variant-numeric: lining-nums;
+  overflow-wrap: anywhere;
+}
+.formula var {
+  font-style: italic;
+}
+.formula .operator {
+  margin-inline: 0.08em;
+}
+.formula .power {
+  margin-left: 0.035em;
+}
+.quick-square {
+  display: none;
+}
+#trial-result:focus-visible {
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+@media (max-width: 780px) {
+  .trial-actions .quick-square {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    background: #603cc7;
+    color: white;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .layout:has(.quick-square) .preview-square .explore {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .algebra .trial-actions .quick-square, .algebra .trial-actions button {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .prediction button {
+    font-size: 12px;
+  }
+  .algebra .row .primary {
+    padding-inline: 6px;
+  }
+  .prediction button[aria-pressed=true] svg:last-child {
+    display: none;
+  }
+}

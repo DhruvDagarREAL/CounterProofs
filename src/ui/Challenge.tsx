@@ -2,6 +2,7 @@ import { useLayoutEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, CheckCircle2, FlaskConical } from 'lucide-react'
 import { challenge, levels, setSize, testValue, verifyRepair, type RepairMode } from '../lessons/challenge.js'
 import { combine } from '../math/polynomial.js'
+import { Formula } from './Formula.js'
 import './challenge.css'
 
 type Sample = NonNullable<ReturnType<typeof testValue>>
@@ -77,7 +78,7 @@ function Round({ index, next }: { index: number; next: () => void }) {
       <section className="card task">
         <div className="paper">
           <p>Claim {q.position + 1} of {setSize} · {levels[q.level]}</p>
-          <strong>{q.left.source} <span>=</span> {q.right.source}</strong>
+          <strong><Formula>{q.left.source}</Formula> <span>=</span> <Formula>{q.right.source}</Formula></strong>
         </div>
         <div className="claim-work">
           <h2 id="claim-step" tabIndex={-1}>{{

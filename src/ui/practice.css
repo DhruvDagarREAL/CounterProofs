@@ -32,7 +32,7 @@
   font: 700 clamp(26px, 3.2vw, 38px) var(--title);
   letter-spacing: -1px;
 }
-.task .paper strong span {
+.task .paper strong > span:not(.formula) {
   color: var(--purple);
   padding-inline: 6px;
 }

@@ -92,3 +92,11 @@ The first command rebuilds and runs Node tests. Playwright uses port 4173 and re
 The app keeps attempts in page memory. Reload to clear them. Topic navigation uses a topic name in the URL. The app bundles fonts and code locally and runs without accounts, tracking, a backend or runtime AI. Load the site while connected. Offline reopening is unreliable.
 
 Built with TypeScript, React, Vite, Lucide, DM Sans, Space Grotesk and Kalam. Tests use Node, Playwright and axe. See [license notices](docs/third-party-notices.txt), [research and decisions](phase-0/decision-log.md) and [AI assistance](docs/ai-use.md). Student learning outcomes remain unmeasured.
+
+## Enhancement phase 6 · Visual walkthrough
+
+Choose **Only sometimes**, then **Compare x = 0 and 2**. The guided comparison pins the match and mismatch. It preserves custom pins by hiding the shortcut when they occupy those slots. Open **Explore the square**, select the two strips and try adding 12. Test x = 1. The gold bar shrinks to 6 while the purple bar stays at 12. Replace 12 with 6x to see the coefficient proof.
+
+The preview uses the current square parameters. The bars compare nonnegative repairs through 999 in the diagram range. Exact text feedback remains available outside that display range. Reduced motion disables transitions. Practice formulas use styled variables and spaced operators.
+
+Codex implemented and tested this interface with scripted inputs. The production build, 81 Node tests and Playwright run passed. The opening comparison fit 12 simulated widths from 320 to 1280 pixels. First-time comprehension within 30 seconds remains unmeasured.

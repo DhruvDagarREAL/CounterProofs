@@ -17,7 +17,7 @@ import {
   BookOpenCheck,
   Check,
   CheckCircle2,
-  Grid2X2,
+  ArrowRight,
   NotebookPen,
   ArrowLeft,
   Sigma,
@@ -31,6 +31,7 @@ import { TopicLab } from './TopicLab.js'
 import { check, hasSteps, readable, trial, trialInput, type Result } from '../math/index.js'
 import { squareLesson } from '../lessons/square.js'
 import { AreaLesson } from './AreaLesson.js'
+import { SquarePreview } from './SquarePreview.js'
 import { Practice } from './Practice.js'
 import { Investigation } from './Investigation.js'
 import { diagnose } from '../lessons/diagnosis.js'
@@ -43,6 +44,7 @@ import './style.css'
 import './area.css'
 import './practice.css'
 import './topics.css'
+import './journey.css'
 
 const icons = {
   Algebra: Sigma,
@@ -209,6 +211,15 @@ function App() {
     window.scrollTo(0, 0)
   }
   const pinned = pins.some((p) => p.x === values?.x)
+  const canCompare = lesson && n === 0 && pins.every(p => p.x === 0n || p.x === 2n)
+  function compare() {
+    if (!lesson) return
+    setPins([0n, 2n].map(x => pins.find(p => p.x === x) ?? {
+      ...trial(lesson.left, lesson.right, x), assisted: x === 2n,
+    }))
+    change('2', true)
+    document.getElementById('trial-result')?.focus({ preventScroll: true })
+  }
   function change(value: string, hint = false) {
     setRaw(value)
     setAssisted(hint)
@@ -306,7 +317,7 @@ function App() {
                 every <i>x</i>?
               </span>
             </h1>
-            <p>Make a prediction, then try different values of x.</p>
+            <p>{lesson ? 'Predict, test, then repair the rule.' : 'Predict, test, then compare coefficients.'}</p>
           </div>
           <img src={mascot} alt="" />
         </div>
@@ -343,16 +354,30 @@ function App() {
                   Read as {valid.expressions.map((e) => readable(e.tree)).join(' = ')}
                 </div>
               )}
-              <div aria-live="polite" className="feedback">
+              <section className="prediction" aria-label="Your prediction">
+                {options.map(([name, Icon]) => (
+                  <button
+                    key={name}
+                    disabled={!valid}
+                    aria-pressed={prediction === name}
+                    onClick={() => predict(name)}
+                  >
+                    <Icon size={21} />
+                    {name}
+                    {prediction === name && <Check size={15} />}
+                  </button>
+                ))}
+              </section>
+              <div aria-live="polite" className="feedback" id="trial-result" tabIndex={-1}>
                 {values ? (
                   <>
                     <div className="numbers" key={raw}>
                       <div>
-                        Left side<strong>{formatValue(values.left)}</strong>
+                        Left side<strong className={String(values.left).length > 4 ? 'long-value' : ''}>{formatValue(values.left)}</strong>
                       </div>
                       <b className={same ? '' : 'wrong'}>{same ? '=' : '≠'}</b>
                       <div>
-                        Right side<strong>{formatValue(values.right)}</strong>
+                        Right side<strong className={String(values.right).length > 4 ? 'long-value' : ''}>{formatValue(values.right)}</strong>
                       </div>
                     </div>
                     <div className={'badge ' + (same ? '' : 'wrong')}>
@@ -417,26 +442,30 @@ function App() {
                   {pinned ? 'Pinned' : pins.length === 2 ? 'Replace oldest' : 'Pin trial'}
                 </button>
               </div>
-              <button
-                className="hint"
-                disabled={!valid || !tried || !values}
-                title="Try a value or pin a trial first"
-                onClick={hint}
-              >
-                <Lightbulb size={17} />
-                {tried && valid?.status === 'verified'
-                  ? 'See why every value matches'
-                  : 'Find a value for me'}
-              </button>
+              <div className="trial-actions">
+                {canCompare && (
+                  <button className="compare-zero" onClick={compare}>
+                    Compare x = 0 and 2 <ArrowRight size={16} />
+                  </button>
+                )}
+                {lesson && n !== null && n > 0 && n <= 10 && (
+                  <a className="quick-square" href="#square">Explore the square <ArrowRight size={15} /></a>
+                )}
+                <button
+                  className="hint"
+                  disabled={!valid || !tried || !values}
+                  title="Try a value or pin a trial first"
+                  onClick={hint}
+                >
+                  <Lightbulb size={17} />
+                  {tried && valid?.status === 'verified'
+                    ? 'See why every value matches'
+                    : 'Find a value for me'}
+                </button>
+              </div>
             </div>
             <div className="tools">
               <button onClick={() => open('chain')}>Check steps</button>
-              {lesson && (
-                <a href="#square" className="explore">
-                  <Grid2X2 size={20} />
-                  Explore the square
-                </a>
-              )}
               <button className="proof" disabled={!valid} onClick={() => open('proof')}>
                 <BookOpenCheck size={21} />
                 View exact proof
@@ -445,30 +474,16 @@ function App() {
             </div>
           </section>
           <aside>
-            <section className="card prediction">
-              <h2>Your prediction</h2>
-              {options.map(([name, Icon]) => (
-                <button
-                  key={name}
-                  disabled={!valid}
-                  aria-pressed={prediction === name}
-                  onClick={() => predict(name)}
-                >
-                  <Icon size={21} />
-                  {name}
-                  <span />
-                </button>
-              ))}
-            </section>
+            {lesson && <SquarePreview lesson={lesson} x={n} showTwo={() => change('2', true)} />}
             <section className="card pins">
               <h2>
                 <Pin size={21} />
                 Pinned trials
               </h2>
               <div aria-live="polite">
-                {[0, 1].map((i) => {
-                  const p = pins[i]
-                  return p ? (
+                {pins.length === 0 && <p className="pin-note">Pin a trial, change x, then pin another.</p>}
+                {pins.map((p, i) => {
+                  return (
                     <div className="slot saved" key={i}>
                       <b>x = {formatValue(p.x)}</b>
                       <span>
@@ -483,13 +498,17 @@ function App() {
                         <X size={16} />
                       </button>
                     </div>
-                  ) : (
-                    <div className="slot" key={i}>
-                      <Plus size={16} />
-                      Pin a trial to compare
-                    </div>
                   )
                 })}
+                {pins.length === 1 && <p className="pin-note">Try a different x and pin it here.</p>}
+                {pins.some(p => p.left !== p.right) && (
+                  <p className="pin-note disproof">
+                    <CheckCircle2 size={17} />
+                    {prediction === 'Only sometimes' && pins.some(p => p.left === p.right)
+                      ? 'Your prediction fits both trials. One match and one counterexample.'
+                      : 'One mismatch disproves the rule.'}
+                  </p>
+                )}
               </div>
             </section>
           </aside>

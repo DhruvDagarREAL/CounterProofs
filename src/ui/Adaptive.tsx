@@ -2,6 +2,7 @@ import { useLayoutEffect, useState } from 'react'
 import { ArrowRight, Lightbulb } from 'lucide-react'
 import { trial, interpret } from '../math/index.js'
 import { grade } from '../lessons/practice.js'
+import { Formula } from './Formula.js'
 import { observation, type Attempt, type Exercise } from '../lessons/adaptive.js'
 
 import { topics as names } from '../lessons/report.js'
@@ -111,7 +112,7 @@ export function Adaptive({ q, review, targeted, onAttempt, next }: Props) {
       <section className="card task">
         <div className="paper">
           <p>Level {q.level} of 3 · {review ? 'Review' : q.transfer ? 'Transfer' : names[q.skill]}</p>
-          <strong>{q.target}{!q.transfer && <> <span>=</span> {q.claim}</>}</strong>
+          <strong><Formula>{q.target}</Formula>{!q.transfer && <> <span>=</span> <Formula>{q.claim}</Formula></>}</strong>
         </div>
         {!q.transfer && <Trials q={q} onInvestigate={investigated ? undefined : () => {
           setInvestigated(true)
