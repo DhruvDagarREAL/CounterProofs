@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { grade, testClaim, type squareQuestion } from '../lessons/practice.js'
 import { Signs } from './Signs.js'
+import { Investigation } from './Investigation.js'
 import mascot from './mascot.svg'
 
 type Question = ReturnType<typeof squareQuestion>
@@ -278,6 +279,7 @@ function QuestionTask({
               )}
             </div>
           </form>
+          {last && 'diagnosis' in last.grade && <Investigation data={last.grade.diagnosis} />}
         </section>
         <aside>
           <RecordCard {...{ first, count, hinted, modeled, factor }} />

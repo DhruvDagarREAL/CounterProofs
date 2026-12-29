@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Investigation } from './Investigation.js'
 import { ArrowRight, CheckCircle2, Lightbulb } from 'lucide-react'
 import { grade, signTrial, signsMatch } from '../lessons/practice.js'
 
@@ -133,6 +134,7 @@ export function Signs({ next }: { next: () => void }) {
             </div>
           </form>
         )}
+        {result && 'diagnosis' in result && <Investigation data={result.diagnosis} />}
       </section>
       <aside>
         <section className="card record">

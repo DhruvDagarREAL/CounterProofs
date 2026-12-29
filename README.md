@@ -50,6 +50,14 @@ The [math engine](src/math/index.ts) stores the constant first. Squaring [3, 1] 
 - Trial inputs range from −20 to 20. The [area lesson](src/lessons/square.ts) recognizes (ax+b)² against a²x²+b² for a = 1–3 and b = 1–6. Its diagram covers integer x from 0 to 10. It labels resizing beyond 2.
 - The [four additional labs](src/lessons/topics.ts) use preset claims, sliders and multiple-choice repairs. Trigonometric angles use degrees. Displayed samples may be rounded. Each claim has a mathematical rule for when a sample matches.
 
+## Investigate a possible mistake
+
+Open **Practice** from the initial Algebra screen. Submit `4x²+9` for `(2x+3)²`. At x = 1, the original gives 25 and the answer gives 13. Open **Test values and try a new problem** and move the slider to zero. Both give 9 there. Try the new expansion in the same panel, then return to the original answer. The follow-up leaves the first attempt and attempt count intact.
+
+Try `4x²+6x+6x+9` next. It is equivalent, so the form check uses a separate false claim to explore collecting terms. Finish with `4x²+12x+9`. For free-form comparisons, try `3(x+2)=3x+2` in **Check steps** or open **View exact proof** after a trial.
+
+The [diagnostic rules](src/lessons/diagnosis.ts) suggest one possible explanation using expression structure and exact coefficients. A mismatch is conclusive. Its cause is uncertain. See the [baseline](docs/enhancement-baseline.md) and [coverage and limitations](docs/enhancement-diagnostics.md).
+
 ## Verify the build
 
 ```powershell

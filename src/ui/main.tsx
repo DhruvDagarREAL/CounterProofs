@@ -32,6 +32,8 @@ import { check, trial, type Result } from '../math/index.js'
 import { squareLesson } from '../lessons/square.js'
 import { AreaLesson } from './AreaLesson.js'
 import { Practice } from './Practice.js'
+import { Investigation } from './Investigation.js'
+import { diagnose } from '../lessons/diagnosis.js'
 import { squareQuestion } from '../lessons/practice.js'
 import mascot from './mascot.svg'
 import '@fontsource-variable/dm-sans'
@@ -106,6 +108,7 @@ function Proof({ result }: { result: Verdict }) {
           )}
         </tbody>
       </table>
+      {result.status === 'different' && <Investigation data={diagnose(result)} />}
       <p>
         {verified
           ? 'Every coefficient matches. The difference is zero for every real x.'
@@ -531,6 +534,7 @@ function App() {
                     values are {String(steps.witness.left)} and {String(steps.witness.right)}.
                   </p>
                 ))}
+              {steps?.status === 'different' && <Investigation data={diagnose(steps)} />}
               {steps?.expressions.map((e, i) => (
                 <p key={i}>
                   {i + 1}. {e.interpreted}

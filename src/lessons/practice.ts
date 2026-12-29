@@ -1,5 +1,6 @@
 import { check, interpret, trial, type Tree } from '../math/index.js'
 import { expand } from '../math/polynomial.js'
+import { diagnose, unfinished } from './diagnosis.js'
 
 export function squareQuestion(a: number, b: number) {
   const target = '(' + a + 'x+' + b + ')²'
@@ -18,18 +19,22 @@ function power(t: Tree): number | null {
   if (node.kind === 'power' && unwrap(node.base).kind === 'variable') return node.exponent
   return null
 }
-function standard(t: Tree, seen = new Set<number>()): boolean {
-  if (t.kind === 'group') return standard(t.child, seen)
-  if (t.kind === 'binary' && t.op !== '*') return standard(t.left, seen) && standard(t.right, seen)
+function formIssue(t: Tree, seen = new Set<number>()): 'partial' | 'collect' | undefined {
+  if (t.kind === 'group') return formIssue(t.child, seen)
+  if (t.kind === 'binary' && t.op !== '*') {
+    const a = formIssue(t.left, seen)
+    const b = formIssue(t.right, seen)
+    return a === 'partial' || b === 'partial' ? 'partial' : a ?? b
+  }
   const node = unwrap(t)
   let degree = node.kind === 'integer' ? 0 : power(node)
   if (node.kind === 'binary' && node.op === '*') {
     if (unwrap(node.left).kind === 'integer') degree = power(node.right)
     else if (unwrap(node.right).kind === 'integer') degree = power(node.left)
   }
-  if (degree === null || seen.has(degree)) return false
+  if (degree === null) return 'partial'
+  if (seen.has(degree)) return 'collect'
   seen.add(degree)
-  return true
 }
 
 export function grade(target: string, answer: string, form: 'expand' | 'factor' = 'expand') {
@@ -41,6 +46,7 @@ export function grade(target: string, answer: string, form: 'expand' | 'factor' 
     const { x, left, right } = result.witness
     return {
       status: 'different' as const,
+      diagnosis: diagnose(result, form === 'factor'),
       message: `At x = ${x}, the original gives ${left} and your answer gives ${right}. Try again.`,
     }
   }
@@ -63,9 +69,11 @@ export function grade(target: string, answer: string, form: 'expand' | 'factor' 
         'Correct factorisation. Multiplying your two linear factors gives the original polynomial.',
     }
   }
-  if (!standard(tree))
+  const issue = formIssue(tree)
+  if (issue)
     return {
       status: 'equivalent' as const,
+      diagnosis: unfinished(result.expressions[0]!, issue),
       message: 'Equivalent, expand it next. Write one term per power of x and collect like terms.',
     }
   return { status: 'correct' as const, message: 'Correct expansion. Every coefficient matches.' }

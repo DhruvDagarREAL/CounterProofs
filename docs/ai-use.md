@@ -6,4 +6,6 @@ ChatGPT and Codex assisted with planning and research review. Codex generated su
 
 The demo uses a scripted Playwright session with fictional inputs, Microsoft Zira synthetic narration and captions. The application evaluates math locally. It sends no student work to an AI model.
 
+For enhancement phases 0 and 1, Codex audited the existing build, wrote deterministic misconception rules, added the investigation panel and follow-up problems, and ran automated regression tests. The original recording predates these changes.
+
 Before submission, the entrant should add any personally performed implementation, review or testing they can describe, identify prior work and credit any further resources. The current record makes no claim about independent manual testing by the entrant.

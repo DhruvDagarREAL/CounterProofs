@@ -259,3 +259,49 @@
     width: 100%;
   }
 }
+.investigation {
+  margin: 12px 0;
+  padding: 16px;
+  border-radius: 14px;
+  background: #f5f2ff;
+  color: #332754;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.task .investigation {
+  margin: 0 5% 24px;
+}
+.investigation p {
+  margin: 8px 0;
+}
+.investigation summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #5632b3;
+}
+.investigation form {
+  padding: 14px 0 0;
+}
+.follow-up {
+  background: #5632b3;
+  color: white;
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+.investigation input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 6px 0;
+  accent-color: var(--purple);
+}
+.investigation input[type=range] {
+  padding: 0;
+  height: 30px;
+}
+.trial-pair {
+  border-radius: 10px;
+  background: white;
+  padding: 12px;
+  font-variant-numeric: tabular-nums;
+}
