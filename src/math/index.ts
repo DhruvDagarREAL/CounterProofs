@@ -1,6 +1,14 @@
 import { format, InputError, parse, type Tree } from './parser.js'
 import { evaluate, evaluateTree, expand, combine, type Polynomial } from './polynomial.js'
 export { InputError, type Tree, evaluate, evaluateTree, type Polynomial }
+export { readable } from './parser.js'
+
+export function trialInput(raw: string): number | null {
+  const input = raw.trim().replace(/^−/, '-')
+  if (!/^[+-]?\d+$/.test(input)) return null
+  const value = Number(input)
+  return Math.abs(value) <= 20 ? value : null
+}
 
 export interface Expression {
   source: string
@@ -50,11 +58,14 @@ function witness(left: Expression, right: Expression, difference: Polynomial) {
   throw new Error('Internal error: nonzero difference has no witness.')
 }
 
+const separator = /\r\n|[\r\n=\u2028\u2029]/
+export const hasSteps = (source: string) => separator.test(source)
+
 export function check(source: string): Result {
   const expressions: Expression[] = []
   const context = { source, expressions }
   // A sixth entry is sufficient to reject an oversized chain. Preserve blank lines.
-  const lines = source.split(/\r\n|[\r\n=]/, 6)
+  const lines = source.split(separator, 6)
   for (const [i, line] of lines.entries()) {
     const pair: Pair = i === 0 ? [1, 2] : [i, i + 1]
     if (i === 5) {

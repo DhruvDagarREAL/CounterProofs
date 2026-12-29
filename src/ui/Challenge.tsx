@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, CheckCircle2, FlaskConical } from 'lucide-react'
 import { challenge, levels, setSize, testValue, verifyRepair, type RepairMode } from '../lessons/challenge.js'
 import { combine } from '../math/polynomial.js'
@@ -44,10 +44,13 @@ function Round({ index, next }: { index: number; next: () => void }) {
   const finished = phase === 'proof'
   const repaired = q.identity ? q.right.source : mode === 'add' ? q.right.source + ' + (' + draft + ')' : draft
 
+  useLayoutEffect(() => {
+    if (phase !== 'predict') document.getElementById('claim-step')?.focus()
+  }, [phase])
+
   function move(to: Phase) {
     setMessage('')
     setPhase(to)
-    requestAnimationFrame(() => document.getElementById('claim-step')?.focus())
   }
 
   function test(input: string) {

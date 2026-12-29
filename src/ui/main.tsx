@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useLayoutEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   CircleHelp,
@@ -28,7 +28,7 @@ import {
 } from 'lucide-react'
 import { topics, type Topic } from '../lessons/topics.js'
 import { TopicLab } from './TopicLab.js'
-import { check, trial, type Result } from '../math/index.js'
+import { check, hasSteps, readable, trial, trialInput, type Result } from '../math/index.js'
 import { squareLesson } from '../lessons/square.js'
 import { AreaLesson } from './AreaLesson.js'
 import { Practice } from './Practice.js'
@@ -138,6 +138,17 @@ function App() {
     window.scrollTo(0, 0)
   }
   const [practice, setPractice] = useState(false)
+  const previousPractice = useRef(practice)
+  // Move focus as the view opens. A later animation frame can steal focus
+  // from a student who has already started typing in the new view.
+  useLayoutEffect(() => {
+    if (previousPractice.current === practice) return
+    previousPractice.current = practice
+    const heading = practice
+      ? document.querySelector<HTMLElement>('.practice h1:not([hidden] *)')
+      : document.getElementById('experiment-title')
+    heading?.focus({ preventScroll: true })
+  }, [practice])
   const [question, setQuestion] = useState<ReturnType<typeof squareQuestion> | null>(null)
   const seen = useRef(new Set<string>())
   const [session, setSession] = useState(0)
@@ -169,16 +180,15 @@ function App() {
     setAssisted(false)
     setRaw('0')
   }
-  const includesEqual = left.includes('=') || right.includes('=')
-  const result = includesEqual ? null : check(left + '=' + right)
+  const result = hasSteps(left) || hasSteps(right) ? null : check(left + '=' + right)
   const valid = result?.status === 'verified' || result?.status === 'different' ? result : null
   const problem = !result
     ? 'Enter one expression on each side without an equals sign.'
     : 'message' in result
-      ? (result.line === 1 ? 'Left' : 'Right') + ' side · ' + result.message
+      ? (result.line === 1 ? 'Left' : 'Right') + ' side · Column ' + result.column + ' · ' + result.message
       : ''
-  const n = Number(raw)
-  const inRange = /^[+-]?\d+$/.test(raw) && Math.abs(n) <= 20
+  const n = trialInput(raw)
+  const inRange = n !== null
   const values =
     valid && inRange ? trial(valid.expressions[0]!, valid.expressions[1]!, BigInt(n)) : null
   const same = values?.left === values?.right
@@ -197,18 +207,12 @@ function App() {
     }
     setPractice(active)
     window.scrollTo(0, 0)
-    requestAnimationFrame(() => {
-      const heading = active
-        ? document.querySelector<HTMLElement>('.practice h1:not([hidden] *)') ?? document.getElementById('practice-title')
-        : document.getElementById('experiment-title')
-      heading?.focus({ preventScroll: true })
-    })
   }
   const pinned = pins.some((p) => p.x === values?.x)
   function change(value: string, hint = false) {
     setRaw(value)
     setAssisted(hint)
-    if (valid && /^[+-]?\d+$/.test(value) && Math.abs(Number(value)) <= 20) setTried(true)
+    if (valid && trialInput(value) !== null) setTried(true)
   }
   function step(delta: number) {
     change(String((inRange ? n : 0) + delta))
@@ -319,7 +323,7 @@ function App() {
                       value={v}
                       onPaste={(event) => {
                         const text = event.clipboardData.getData('text/plain')
-                        if (!/[\r\n=]/.test(text)) return
+                        if (!hasSteps(text)) return
                         event.preventDefault()
                         setChain(text)
                         open('chain')
@@ -336,7 +340,7 @@ function App() {
               </div>
               {valid && (
                 <div className="reading">
-                  Read as {valid.expressions.map((e) => e.interpreted).join(' = ')}
+                  Read as {valid.expressions.map((e) => readable(e.tree)).join(' = ')}
                 </div>
               )}
               <div aria-live="polite" className="feedback">
@@ -356,7 +360,7 @@ function App() {
                       {same ? 'They match' : 'They differ'} at x = {formatValue(values.x)}
                       {assisted ? ' · Assisted' : ''}
                     </div>
-                    {!same && (
+                    {same ? <small>This trial alone cannot prove an identity.</small> : (
                       <small>Left − right = {formatValue(values.left - values.right)}</small>
                     )}
                   </>
@@ -525,10 +529,10 @@ function App() {
               {steps &&
                 ('message' in steps ? (
                   <p className="error">
-                    Step {steps.line} · {steps.message}
+                    Step {steps.line} · Column {steps.column} · {steps.message}
                   </p>
                 ) : steps.status === 'verified' ? (
-                  <p>All {steps.expressions.length} steps agree for every real x.</p>
+                  <p>All {steps.expressions.length} steps agree for every real x. Every coefficient matches.</p>
                 ) : (
                   <p>
                     Steps {steps.pair.join(' → ')} differ. At x = {String(steps.witness.x)}, the
@@ -538,7 +542,7 @@ function App() {
               {steps?.status === 'different' && <Investigation data={diagnose(steps)} />}
               {steps?.expressions.map((e, i) => (
                 <p key={i}>
-                  {i + 1}. {e.interpreted}
+                  {i + 1}. {readable(e.tree)}
                 </p>
               ))}
             </div>
@@ -569,7 +573,8 @@ function App() {
             </p>
             <h3>Edit either side</h3>
             <p>
-              Use x, integers up to 999, +, −, ×, parentheses and powers 1–4. Try 2x or (x+5)^2.
+              Use x, integers up to 999, +, −, ×, ·, parentheses and powers 1–4. Try 2x or (x+5)^2.
+              A power applies before a leading minus. Compare −x² with (−x)².
               Each side allows 120 characters, 8 nested parentheses and degree 4 at each step. Edits
               start a new round.
             </p>

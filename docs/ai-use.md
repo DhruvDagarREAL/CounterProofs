@@ -14,4 +14,6 @@ For enhancement phase 3, Codex implemented the session report, aggregate export 
 
 For enhancement phase 4, Codex wrote the generated challenge templates, interactive evidence and repair flow, supporting documentation and automated tests. Explanations are for student self-review and receive no automated score.
 
+For enhancement phase 5, Codex revised written-form grading, notation handling, parser feedback and trial inputs, then added regression tests and documented the grading choices.
+
 Before submission, the entrant should add any personally performed implementation, review or testing they can describe, identify prior work and credit any further resources. The current record makes no claim about independent manual testing by the entrant.

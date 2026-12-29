@@ -1,4 +1,4 @@
-import { check, evaluate, trial, type Expression, type Tree } from '../math/index.js'
+import { check, evaluate, hasSteps, trial, type Expression, type Tree } from '../math/index.js'
 
 function ungroup(tree: Tree): Tree {
   return tree.kind === 'group' ? ungroup(tree.child) : tree
@@ -56,13 +56,14 @@ export function patchedTrial(lesson: Lesson, patch: Expression, x: bigint) {
 // L = R + patch iff patch = L - R. Check the term in isolation so a draft
 // cannot add a chain or inherit the precedence or length of the base expression.
 export function checkRepair(lesson: Lesson, draft: string) {
-  if (/[=\r\n]/.test(draft))
+  if (hasSteps(draft))
     return {
       status: 'error' as const,
       message: 'Enter just the term to add, without an equals sign.',
     }
   const comparison = check(2 * lesson.a * lesson.b + 'x=' + draft)
-  if ('message' in comparison) return { status: 'error' as const, message: comparison.message }
+  if ('message' in comparison)
+    return { status: 'error' as const, message: 'Column ' + comparison.column + ' · ' + comparison.message }
   const patch = comparison.expressions[1]!
   if (comparison.status === 'verified') return { status: 'verified' as const, patch }
   // Prefer a visible pair of strips. Five positive trials cover degree four.

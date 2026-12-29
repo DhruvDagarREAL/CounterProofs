@@ -207,12 +207,9 @@ h1 i,
   grid-area: 1/2;
 }
 .reading {
-  display: none;
   overflow-wrap: anywhere;
   font-size: 14px;
-}
-.equation:focus-within + .reading {
-  display: block;
+  color: #504764;
   margin-top: 16px;
 }
 .feedback {

@@ -45,7 +45,8 @@ flowchart TD
 
 The [math engine](src/math/index.ts) stores the constant first. Squaring [3, 1] gives [9, 6, 1]. The two products contributing to 6 correspond to the two rectangles. Equal coefficients prove equality for all real x. A nonzero polynomial of degree d has at most d distinct roots, so d + 1 distinct integers suffice to find a counterexample. The [practice checker](src/lessons/practice.ts) also inspects syntax when a task specifically requests expansion or factorisation.
 
-- Enter x, integer literals 0–999, unary signs, addition, subtraction, products and literal powers 1–4. Examples include `2x`, `2(x+1)`, `x²` and `3×x`. Exponents bind before unary signs.
+- Enter x, integer literals 0–999, unary signs, addition, subtraction, products and literal powers 1–4. Examples include `2x`, `2(x+1)`, `x²`, `3×x` and `3·x`. The editor shows `−x²` as `−(x²)` because powers bind before unary signs.
+- In Practice, `4(−x)²+12x+9` has the right value for `(2x+3)²`. Simplify the signed base to finish the expansion. Factor tasks require two simplified linear factors or the square of one. See [written-form rules and edge cases](docs/enhancement-engine.md).
 - Each expression allows 120 characters, eight levels of parentheses, degree four at each operation and 4,096-bit intermediate coefficients. Division, functions, decimals, other variables and equation solving fall outside this editor. **Check steps** compares up to five rewrites in order.
 - Trial inputs range from −20 to 20. The [area lesson](src/lessons/square.ts) recognizes (ax+b)² against a²x²+b² for a = 1–3 and b = 1–6. Its diagram covers integer x from 0 to 10. It labels resizing beyond 2.
 - The [four additional labs](src/lessons/topics.ts) use preset claims, sliders and multiple-choice repairs. Trigonometric angles use degrees. Displayed samples may be rounded. Each claim has a mathematical rule for when a sample matches.

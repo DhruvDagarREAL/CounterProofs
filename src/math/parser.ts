@@ -27,6 +27,8 @@ function tokenize(source: string): Token[] {
   for (let i = 0; i < source.length;) {
     const column = i + 1
     const c = source[i++]!
+    if (/[\r\n\u2028\u2029]/.test(c))
+      throw new InputError('invalid-input', column, 'Enter one expression per line in Check steps.')
     if (/\s/.test(c)) continue
     if (/\d/.test(c)) {
       while (i < source.length && /\d/.test(source[i]!)) i++
@@ -40,11 +42,11 @@ function tokenize(source: string): Token[] {
       tokens.push({ kind: 'number', text, column })
     } else if (superscripts.includes(c)) {
       tokens.push({ kind: 'sup', text: String(superscripts.indexOf(c)), column })
-    } else if ('x()+-*^×−'.includes(c)) {
-      tokens.push({ kind: c === '×' ? '*' : c === '−' ? '-' : c, text: c, column })
+    } else if ('x()+-*^×−·⋅'.includes(c)) {
+      tokens.push({ kind: '×·⋅'.includes(c) ? '*' : c === '−' ? '-' : c, text: c, column })
     } else {
       const message = '/÷'.includes(c)
-        ? 'Division is outside this polynomial checker.'
+        ? 'Division is outside this polynomial checker. Use integer coefficients and products.'
         : c === '.'
           ? 'Use integer coefficients without decimals.'
           : c === '√'
@@ -80,12 +82,17 @@ export function parse(source: string): Tree {
     if (kind === '(') {
       if (++depth > 8) fail('Use at most 8 nested parentheses.', 'unsupported')
       take()
+      if (peek().kind === ')') fail('Write a term inside the empty parentheses.')
       const child = sum()
       if (peek().kind !== ')') fail('Close the open parenthesis.')
       take()
       depth--
       return { kind: 'group', child, column }
     }
+    if (kind === 'end') fail('Finish the expression with an integer, x or a bracketed term.')
+    if (kind === '*' && tokens[index - 1]?.kind === '*')
+      fail('Use ^ for powers, as in x^2, or a single × for multiplication.')
+    if (kind === 'sup' || kind === '^') fail('Write the base before the exponent, as in x².')
     fail('Expected an integer, x or an opening parenthesis.')
   }
 
@@ -96,7 +103,8 @@ export function parse(source: string): Tree {
     if (kind === '^') {
       take()
       if (peek().kind === 'end') fail('Enter an exponent after ^.')
-      if (peek().kind !== 'number') fail('Use a literal exponent from 1 to 4.', 'unsupported')
+      if (peek().kind !== 'number')
+        fail('Use a literal exponent from 1 to 4. Write x^2 or x².', 'unsupported')
     }
     const exponent = Number(take().text)
     if (exponent < 1 || exponent > 4)
@@ -117,7 +125,8 @@ export function parse(source: string): Tree {
     let left = signed()
     while (true) {
       const { kind, column } = peek()
-      if (kind === 'number') fail('Insert a multiplication sign before this number.')
+      if (kind === 'number')
+        fail('Insert × before this number for multiplication or ^ for a power.')
       const implicit = kind !== '*'
       if (implicit && kind !== '(' && kind !== 'x') return left
       if (!implicit) take()
@@ -139,6 +148,27 @@ export function parse(source: string): Tree {
   const tree = sum()
   if (peek().kind !== 'end') fail('Remove the extra closing parenthesis.')
   return tree
+}
+
+// Preserve written groups, expose implicit products and distinguish −x² from (−x)².
+// Keep the fully parenthesized structural representation below for comparisons.
+export function readable(tree: Tree): string {
+  switch (tree.kind) {
+    case 'integer': return String(tree.value)
+    case 'variable': return 'x'
+    case 'group': return '(' + readable(tree.child) + ')'
+    case 'sign': {
+      const child = readable(tree.child)
+      const wrap = tree.child.kind === 'power' || tree.child.kind === 'sign'
+      return (tree.sign === '-' ? '−' : '+') + (wrap ? '(' + child + ')' : child)
+    }
+    case 'power': return readable(tree.base) + superscripts[tree.exponent]
+    case 'binary': {
+      const op = tree.op === '*' ? '×' : tree.op === '-' ? '−' : '+'
+      const right = readable(tree.right)
+      return readable(tree.left) + ' ' + op + ' ' + (/^[−+]/.test(right) ? '(' + right + ')' : right)
+    }
+  }
 }
 
 export function format(tree: Tree): string {

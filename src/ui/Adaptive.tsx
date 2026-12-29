@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { ArrowRight, Lightbulb } from 'lucide-react'
 import { trial, interpret } from '../math/index.js'
 import { grade } from '../lessons/practice.js'
@@ -82,6 +82,9 @@ type Props = {
 
 export function Adaptive({ q, review, targeted, onAttempt, next }: Props) {
   const [investigated, setInvestigated] = useState(false)
+  useLayoutEffect(() => {
+    if (investigated) document.getElementById('repair-prompt')?.focus()
+  }, [investigated])
   const clues = q.hints.slice(q.transfer ? 0 : 1)
   const [draft, setDraft] = useState('')
   const [attempts, setAttempts] = useState<Attempt[]>([])
@@ -112,7 +115,6 @@ export function Adaptive({ q, review, targeted, onAttempt, next }: Props) {
         </div>
         {!q.transfer && <Trials q={q} onInvestigate={investigated ? undefined : () => {
           setInvestigated(true)
-          requestAnimationFrame(() => document.getElementById('repair-prompt')?.focus())
         }} />}
         {ready && (
           <form onSubmit={e => { e.preventDefault(); submit() }}>

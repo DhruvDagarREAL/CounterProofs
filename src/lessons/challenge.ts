@@ -1,4 +1,4 @@
-import { check, evaluateTree, trial, type Expression } from '../math/index.js'
+import { check, evaluateTree, hasSteps, trial, trialInput, type Expression } from '../math/index.js'
 
 export const setSize = 9
 export const levels = ['Basic identities', 'Products and signs', 'Higher powers']
@@ -48,8 +48,8 @@ export function challenge(index: number) {
 export type Challenge = ReturnType<typeof challenge>
 
 export function testValue(q: Challenge, raw: string) {
-  const input = raw.trim().replace(/^−/, '-')
-  if (!/^[+-]?\d{1,2}$/.test(input) || Math.abs(Number(input)) > 20) return null
+  const input = trialInput(raw)
+  if (input === null) return null
   const x = BigInt(input)
   const sample = trial(q.left, q.right, x)
   if (sample.left !== evaluateTree(q.left.tree, x) || sample.right !== evaluateTree(q.right.tree, x))
@@ -60,12 +60,12 @@ export function testValue(q: Challenge, raw: string) {
 export type RepairMode = 'replace' | 'add'
 
 export function verifyRepair(q: Challenge, mode: RepairMode, answer: string) {
-  if (!answer.trim() || /[=\r\n]/.test(answer))
+  if (!answer.trim() || hasSteps(answer))
     return { status: 'invalid' as const, message: 'Enter one expression without an equals sign.' }
   // Check a patch in isolation against the exact gap. Preserve the parser bounds on the draft.
   const expected = mode === 'add' ? '(' + q.left.source + ')−(' + q.right.source + ')' : q.left.source
   const result = check(expected + '=' + answer)
-  if ('message' in result) return { status: 'invalid' as const, message: result.message }
+  if ('message' in result) return { status: 'invalid' as const, message: 'Column ' + result.column + ' · ' + result.message }
   const expression: Expression = result.expressions[1]!
   if (result.status === 'different') {
     const { x, left, right } = result.witness

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
   BookOpen,
@@ -96,6 +96,10 @@ export function Practice({ question }: { question: Question }) {
   const [events, setEvents] = useState<Submission[]>([])
   const [report, setReport] = useState(false)
   const [challenge, setChallenge] = useState<'new' | 'open' | 'paused'>('new')
+  useLayoutEffect(() => {
+    const id = report ? 'report-title' : challenge === 'open' ? 'claim-title' : 'practice-title'
+    document.getElementById(id)?.focus({ preventScroll: true })
+  }, [report, challenge, stage, round?.id])
   const suggested = recommendation(profile, round)
   function record(attempt: Observation, completed?: Observation[], slots = false) {
     const entry: Submission = stage === 'adaptive' && round
@@ -122,9 +126,6 @@ export function Practice({ question }: { question: Question }) {
     if (value === 'factor') setFactorStarted(true)
     setStage(value)
     window.scrollTo(0, 0)
-    requestAnimationFrame(() =>
-      document.getElementById('practice-title')?.focus({ preventScroll: true }),
-    )
   }
   return (
     <>
@@ -175,14 +176,12 @@ export function Practice({ question }: { question: Question }) {
         <button className="path-button" onClick={() => {
           setChallenge('open')
           window.scrollTo(0, 0)
-          requestAnimationFrame(() => document.getElementById('claim-title')?.focus({ preventScroll: true }))
         }}>
           <FlaskConical size={17} /> {challenge === 'paused' ? 'Resume challenge' : 'Counterexample challenge'}
         </button>
         <button className="report-link" onClick={() => {
           setReport(true)
           window.scrollTo(0, 0)
-          requestAnimationFrame(() => document.getElementById('report-title')?.focus({ preventScroll: true }))
         }}>
           <ChartColumn size={17} /> Learning report
         </button>
