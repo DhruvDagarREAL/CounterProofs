@@ -1,6 +1,6 @@
 # CounterProof
 
-[Watch the 2½-minute demo](docs/CounterProof-demo.mp4) · [MIT License](LICENSE) · [AI assistance](docs/ai-use.md)
+ [MIT License](LICENSE) 
 
 Can a wrong algebra rule pass two tests? At x = 0, both sides of (x + 3)² = x² + 9 give 9. At x = 2, adding 12 fixes the numbers. Try that repair at x = 1 and the right side overshoots by 6.
 
