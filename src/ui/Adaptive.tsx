@@ -4,11 +4,7 @@ import { trial, interpret } from '../math/index.js'
 import { grade } from '../lessons/practice.js'
 import { observation, type Attempt, type Exercise } from '../lessons/adaptive.js'
 
-const names = {
-  cross: 'Cross products', sign: 'Signed products', distribution: 'Distribution',
-  exponent: 'Powers', squares: 'Difference of squares', factor: 'Linear factors',
-  collect: 'Like terms', partial: 'Expansion',
-}
+import { topics as names } from '../lessons/report.js'
 
 function Trials({ q, onInvestigate }: { q: Exercise; onInvestigate?: () => void }) {
   const [prediction, predict] = useState<string>()

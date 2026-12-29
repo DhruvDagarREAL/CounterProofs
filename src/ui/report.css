@@ -1,0 +1,158 @@
+.practice .path-nav, .report-tools, .report-link, .report-tools button {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.report-link, .report-tools button {
+  color: #5632b3;
+  font-size: 14px;
+  padding: 9px 12px;
+  background: white;
+  border: 1px solid #ccc1e8;
+  border-radius: 10px;
+}
+.report-tools {
+  display: flex;
+  justify-content: space-between;
+  margin: 24px 0 28px;
+}
+.learning-report p {
+  color: #555169;
+  line-height: 1.55;
+  margin-top: 12px;
+}
+.learning-report .card {
+  padding: clamp(18px, 3vw, 28px);
+}
+.learning-report .report-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 24px 0;
+  background-color: #f1edff;
+  background-image: linear-gradient(#8062cf16 1px, transparent 1px),
+    linear-gradient(90deg, #8062cf16 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.report-strip > div {
+  text-align: center;
+  font-weight: 650;
+}
+.report-strip > div + div {
+  border-left: 1px dashed #a89ace;
+}
+.report-strip strong {
+  display: block;
+  color: #5031a4;
+  font: 700 clamp(24px, 4vw, 38px) var(--title);
+}
+.report-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 24px;
+}
+.report-grid > div {
+  display: grid;
+  align-content: start;
+  gap: 22px;
+  min-width: 0;
+}
+.report-grid h2 {
+  font: 700 22px var(--title);
+}
+.report-grid h3 {
+  margin: 22px 0 8px;
+}
+.report-grid .recommendation {
+  background: #fff5c9;
+}
+.recommendation h3 {
+  font: 700 27px var(--title);
+  letter-spacing: -1px;
+}
+.recommendation .primary {
+  margin: 18px 0 0;
+  padding: 10px 14px;
+  width: 100%;
+  height: auto;
+}
+.pattern-row, .level-note {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed #cac3db;
+}
+.pattern-row, .pattern-row > div, .pattern-row span, .score-row > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.pattern-row > div {
+  width: 100%;
+  justify-content: flex-start;
+}
+.pattern-row span, .level-note, .report-foot {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.repaired, .open-pattern {
+  border-radius: 8px;
+  padding: 4px 10px;
+}
+.repaired {
+  color: #14563f;
+  background: #dff6ef;
+}
+.open-pattern {
+  background: #fff1ca;
+  color: #73400c;
+}
+.learning-report ul {
+  padding-left: 19px;
+}
+.learning-report li {
+  margin: 8px 0;
+  font-weight: 650;
+}
+.score-row {
+  font-size: 15px;
+  margin-top: 16px;
+}
+.score-track {
+  background: #eeebf6;
+  margin-top: 7px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.score-track > div {
+  background: #714ccc;
+  height: 8px;
+}
+.learning-report .report-foot {
+  margin-top: 26px;
+}
+@media (max-width: 760px) {
+  .report-grid {
+    grid-template-columns: 1fr;
+  }
+  .report-grid > div {
+    display: contents;
+  }
+  .recommendation {
+    grid-row: 1;
+  }
+  .learning-report .report-strip {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .report-strip > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+  }
+  .report-strip > div + div {
+    border: none;
+    border-top: 1px dashed #a89ace;
+    padding-top: 10px;
+  }
+}

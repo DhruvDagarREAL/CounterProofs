@@ -64,6 +64,12 @@ Choose **Practice → Start adaptive practice**. In a new session, predict wheth
 
 Mistakes in the Practice lessons can change the next investigation. A fresh transfer solved on the first try without clues raises the level, up to level 3. **Start fresh** clears the practice session. See the [selection rules and walkthrough](docs/enhancement-adaptive.md).
 
+## Read your learning report
+
+Open **Practice → Learning report** at any time. First answers include unfinished problems. The report separates independent attempts from hinted answers, guided activities and reviews. A repaired problem can stay in the practice queue until you try a transfer. Use the recommendation to start the next activity or resume one in progress.
+
+**Export anonymous JSON** downloads aggregate counts, topic codes and the recommended activity. Answers and written explanations stay out of the download. **Start fresh** clears the current practice session. See [how the report counts attempts](docs/enhancement-report.md).
+
 ## Verify the build
 
 ```powershell

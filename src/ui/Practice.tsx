@@ -7,10 +7,13 @@ import {
   PencilLine,
   Send,
   History,
+  ChartColumn,
 } from 'lucide-react'
 import { grade, testClaim, type squareQuestion } from '../lessons/practice.js'
 import { Signs } from './Signs.js'
 import { Adaptive } from './Adaptive.js'
+import { Report } from './Report.js'
+import { recommendation, summarize, type Submission } from '../lessons/report.js'
 import { finish, observe, observation, select, startProfile, type Attempt as Observation } from '../lessons/adaptive.js'
 import { Investigation } from './Investigation.js'
 import mascot from './mascot.svg'
@@ -88,7 +91,15 @@ export function Practice({ question }: { question: Question }) {
   const [profile, setProfile] = useState(() => startProfile(question.target))
   const [round, setRound] = useState<Pick<ReturnType<typeof select>, 'exercise' | 'review'> & { targeted: boolean; id: number }>()
   const [origin, setOrigin] = useState<'square' | 'signs' | 'factor'>('square')
-  function record(attempt: Observation, completed?: Observation[]) {
+  const [events, setEvents] = useState<Submission[]>([])
+  const [report, setReport] = useState(false)
+  const suggested = recommendation(profile, round)
+  function record(attempt: Observation, completed?: Observation[], slots = false) {
+    const entry: Submission = stage === 'adaptive' && round
+      ? { task: round.id, mode: round.review ? 'review' : round.exercise.transfer ? 'transfer' : 'guided', attempt }
+      : { task: slots ? 'slots' : stage === 'factor' ? 'factor' : stage === 'signs' ? 'signs' : 'square',
+          mode: stage === 'signs' ? 'guided' : 'practice', attempt }
+    setEvents(previous => [...previous, entry])
     setProfile(previous => {
       const updated = observe(previous, attempt)
       return completed && round ? finish(updated, round.exercise, completed, round.review) : updated
@@ -103,6 +114,7 @@ export function Practice({ question }: { question: Question }) {
   }
   const [factorStarted, setFactorStarted] = useState(false)
   function next(value: typeof stage) {
+    setReport(false)
     if (value === 'adaptive' && stage !== 'adaptive') setOrigin(stage)
     if (value === 'factor') setFactorStarted(true)
     setStage(value)
@@ -113,6 +125,12 @@ export function Practice({ question }: { question: Question }) {
   }
   return (
     <>
+      {report && (
+        <Report summary={summarize(events, profile)} suggested={suggested}
+          back={() => next(stage)}
+          go={() => suggested.action === 'resume' ? next('adaptive') : advance()} />
+      )}
+      <div hidden={report}>
       <div className="intro">
         <div>
           <h1 id="practice-title" tabIndex={-1}>
@@ -146,6 +164,13 @@ export function Practice({ question }: { question: Question }) {
             {round ? 'Resume adaptive practice' : 'Start adaptive practice'} <ArrowRight size={16} />
           </button>
         )}
+        <button className="report-link" onClick={() => {
+          setReport(true)
+          window.scrollTo(0, 0)
+          requestAnimationFrame(() => document.getElementById('report-title')?.focus({ preventScroll: true }))
+        }}>
+          <ChartColumn size={17} /> Learning report
+        </button>
       </div>
       {round && (
         <div hidden={stage !== 'adaptive'}>
@@ -157,7 +182,9 @@ export function Practice({ question }: { question: Question }) {
         <QuestionTask question={question} factor={false} next={() => next('signs')} record={record} />
       </div>
       {(stage === 'signs' || (stage === 'adaptive' && origin === 'signs')) && (
-        <div hidden={stage !== 'signs'}><Signs next={() => next('factor')} record={record} /></div>
+        <div hidden={stage !== 'signs'}>
+          <Signs next={() => next('factor')} record={(attempt, slots) => record(attempt, undefined, slots)} />
+        </div>
       )}
       {factorStarted && (
         <div hidden={stage !== 'factor'}>
@@ -169,6 +196,7 @@ export function Practice({ question }: { question: Question }) {
           Return to squared sum
         </button>
       )}
+      </div>
     </>
   )
 }

@@ -197,11 +197,12 @@ function App() {
     }
     setPractice(active)
     window.scrollTo(0, 0)
-    requestAnimationFrame(() =>
-      document
-        .getElementById(active ? 'practice-title' : 'experiment-title')
-        ?.focus({ preventScroll: true }),
-    )
+    requestAnimationFrame(() => {
+      const heading = active
+        ? document.getElementById('report-title') ?? document.getElementById('practice-title')
+        : document.getElementById('experiment-title')
+      heading?.focus({ preventScroll: true })
+    })
   }
   const pinned = pins.some((p) => p.x === values?.x)
   function change(value: string, hint = false) {

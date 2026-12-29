@@ -5,7 +5,7 @@ import { ArrowRight, CheckCircle2, Lightbulb } from 'lucide-react'
 import { grade, signTrial, signsMatch } from '../lessons/practice.js'
 
 type Sign = '+' | '-'
-export function Signs({ next, record }: { next: () => void; record: (attempt: Attempt) => void }) {
+export function Signs({ next, record }: { next: () => void; record: (attempt: Attempt, slots?: boolean) => void }) {
   const [expansion, setExpansion] = useState('')
   const [result, setResult] = useState<ReturnType<typeof grade>>()
   const [left, setLeft] = useState<Sign | ''>('')
@@ -70,7 +70,8 @@ export function Signs({ next, record }: { next: () => void; record: (attempt: At
                 if (left && right) {
                   const matches = signsMatch(left, right)
                   setCorrect(matches)
-                  if (!matches) record({ status: 'different', pattern: 'squares', assisted: hint })
+                  record(matches ? { status: 'correct', assisted: hint }
+                    : { status: 'different', pattern: 'squares', assisted: hint }, true)
                 }
               }}
             >
@@ -101,6 +102,7 @@ export function Signs({ next, record }: { next: () => void; record: (attempt: At
           <form
             onSubmit={(e) => {
               e.preventDefault()
+              if (!expansion.trim()) return
               const checked = grade('(x−3)²', expansion)
               setResult(checked)
               record(observation(checked, hint))
@@ -110,6 +112,7 @@ export function Signs({ next, record }: { next: () => void; record: (attempt: At
               Expand (x − 3)² and collect like terms
               <input
                 aria-label="Squared difference expansion"
+                required
                 value={expansion}
                 onChange={(e) => {
                   setExpansion(e.target.value)

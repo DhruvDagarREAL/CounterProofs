@@ -10,4 +10,6 @@ For enhancement phases 0 and 1, Codex audited the existing build, wrote determin
 
 In enhancement phase 2, Codex implemented the adaptive practice flow, generated algebra exercises, session rules and automated checks. No student testing or learning outcome measurements were performed.
 
+For enhancement phase 3, Codex implemented the session report, aggregate export and regression tests. The report previews and automated walkthroughs used scripted sample inputs.
+
 Before submission, the entrant should add any personally performed implementation, review or testing they can describe, identify prior work and credit any further resources. The current record makes no claim about independent manual testing by the entrant.
