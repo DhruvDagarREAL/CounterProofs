@@ -64,6 +64,12 @@ Choose **Practice → Start adaptive practice**. In a new session, predict wheth
 
 Mistakes in the Practice lessons can change the next investigation. A fresh transfer solved on the first try without clues raises the level, up to level 3. **Start fresh** clears the practice session. See the [selection rules and walkthrough](docs/enhancement-adaptive.md).
 
+## Break or defend a claim
+
+Open **Practice → Counterexample challenge**. Predict whether the claim holds for every real x. Try a few values, explain your reasoning and verify a repair or defend a true identity. The first claim matches at zero. Can you find two different inputs that break it?
+
+Each set has nine claims across three levels. The final level includes fourth-degree polynomials. Return to Practice to pause and resume. Challenge work stays separate from the learning report. See the [challenge walkthrough](docs/enhancement-challenge.md).
+
 ## Read your learning report
 
 Open **Practice → Learning report** at any time. First answers include unfinished problems. The report separates independent attempts from hinted answers, guided activities and reviews. A repaired problem can stay in the practice queue until you try a transfer. Use the recommendation to start the next activity or resume one in progress.

@@ -12,4 +12,6 @@ In enhancement phase 2, Codex implemented the adaptive practice flow, generated 
 
 For enhancement phase 3, Codex implemented the session report, aggregate export and regression tests. The report previews and automated walkthroughs used scripted sample inputs.
 
+For enhancement phase 4, Codex wrote the generated challenge templates, interactive evidence and repair flow, supporting documentation and automated tests. Explanations are for student self-review and receive no automated score.
+
 Before submission, the entrant should add any personally performed implementation, review or testing they can describe, identify prior work and credit any further resources. The current record makes no claim about independent manual testing by the entrant.

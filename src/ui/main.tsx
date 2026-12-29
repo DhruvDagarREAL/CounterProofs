@@ -199,7 +199,7 @@ function App() {
     window.scrollTo(0, 0)
     requestAnimationFrame(() => {
       const heading = active
-        ? document.getElementById('report-title') ?? document.getElementById('practice-title')
+        ? document.querySelector<HTMLElement>('.practice h1:not([hidden] *)') ?? document.getElementById('practice-title')
         : document.getElementById('experiment-title')
       heading?.focus({ preventScroll: true })
     })

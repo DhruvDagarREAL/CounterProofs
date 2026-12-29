@@ -8,10 +8,12 @@ import {
   Send,
   History,
   ChartColumn,
+  FlaskConical,
 } from 'lucide-react'
 import { grade, testClaim, type squareQuestion } from '../lessons/practice.js'
 import { Signs } from './Signs.js'
 import { Adaptive } from './Adaptive.js'
+import { Challenge } from './Challenge.js'
 import { Report } from './Report.js'
 import { recommendation, summarize, type Submission } from '../lessons/report.js'
 import { finish, observe, observation, select, startProfile, type Attempt as Observation } from '../lessons/adaptive.js'
@@ -93,6 +95,7 @@ export function Practice({ question }: { question: Question }) {
   const [origin, setOrigin] = useState<'square' | 'signs' | 'factor'>('square')
   const [events, setEvents] = useState<Submission[]>([])
   const [report, setReport] = useState(false)
+  const [challenge, setChallenge] = useState<'new' | 'open' | 'paused'>('new')
   const suggested = recommendation(profile, round)
   function record(attempt: Observation, completed?: Observation[], slots = false) {
     const entry: Submission = stage === 'adaptive' && round
@@ -130,7 +133,12 @@ export function Practice({ question }: { question: Question }) {
           back={() => next(stage)}
           go={() => suggested.action === 'resume' ? next('adaptive') : advance()} />
       )}
-      <div hidden={report}>
+      {challenge !== 'new' && (
+        <div hidden={challenge !== 'open'}>
+          <Challenge back={() => { setChallenge('paused'); next(stage) }} />
+        </div>
+      )}
+      <div hidden={report || challenge === 'open'}>
       <div className="intro">
         <div>
           <h1 id="practice-title" tabIndex={-1}>
@@ -164,6 +172,13 @@ export function Practice({ question }: { question: Question }) {
             {round ? 'Resume adaptive practice' : 'Start adaptive practice'} <ArrowRight size={16} />
           </button>
         )}
+        <button className="path-button" onClick={() => {
+          setChallenge('open')
+          window.scrollTo(0, 0)
+          requestAnimationFrame(() => document.getElementById('claim-title')?.focus({ preventScroll: true }))
+        }}>
+          <FlaskConical size={17} /> {challenge === 'paused' ? 'Resume challenge' : 'Counterexample challenge'}
+        </button>
         <button className="report-link" onClick={() => {
           setReport(true)
           window.scrollTo(0, 0)
