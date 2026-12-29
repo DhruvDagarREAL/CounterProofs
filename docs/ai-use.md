@@ -8,4 +8,6 @@ The demo uses a scripted Playwright session with fictional inputs, Microsoft Zir
 
 For enhancement phases 0 and 1, Codex audited the existing build, wrote deterministic misconception rules, added the investigation panel and follow-up problems, and ran automated regression tests. The original recording predates these changes.
 
+In enhancement phase 2, Codex implemented the adaptive practice flow, generated algebra exercises, session rules and automated checks. No student testing or learning outcome measurements were performed.
+
 Before submission, the entrant should add any personally performed implementation, review or testing they can describe, identify prior work and credit any further resources. The current record makes no claim about independent manual testing by the entrant.

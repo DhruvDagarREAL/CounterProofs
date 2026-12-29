@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Investigation } from './Investigation.js'
+import { observation, type Attempt } from '../lessons/adaptive.js'
 import { ArrowRight, CheckCircle2, Lightbulb } from 'lucide-react'
 import { grade, signTrial, signsMatch } from '../lessons/practice.js'
 
 type Sign = '+' | '-'
-export function Signs({ next }: { next: () => void }) {
+export function Signs({ next, record }: { next: () => void; record: (attempt: Attempt) => void }) {
   const [expansion, setExpansion] = useState('')
   const [result, setResult] = useState<ReturnType<typeof grade>>()
   const [left, setLeft] = useState<Sign | ''>('')
@@ -66,7 +67,11 @@ export function Signs({ next }: { next: () => void }) {
               className="primary"
               disabled={!left || !right}
               onClick={() => {
-                if (left && right) setCorrect(signsMatch(left, right))
+                if (left && right) {
+                  const matches = signsMatch(left, right)
+                  setCorrect(matches)
+                  if (!matches) record({ status: 'different', pattern: 'squares', assisted: hint })
+                }
               }}
             >
               Check signs
@@ -96,7 +101,9 @@ export function Signs({ next }: { next: () => void }) {
           <form
             onSubmit={(e) => {
               e.preventDefault()
-              setResult(grade('(x−3)²', expansion))
+              const checked = grade('(x−3)²', expansion)
+              setResult(checked)
+              record(observation(checked, hint))
             }}
           >
             <label>

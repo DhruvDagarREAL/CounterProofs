@@ -10,6 +10,8 @@ import {
 } from 'lucide-react'
 import { grade, testClaim, type squareQuestion } from '../lessons/practice.js'
 import { Signs } from './Signs.js'
+import { Adaptive } from './Adaptive.js'
+import { finish, observe, observation, select, startProfile, type Attempt as Observation } from '../lessons/adaptive.js'
 import { Investigation } from './Investigation.js'
 import mascot from './mascot.svg'
 
@@ -82,9 +84,26 @@ function RecordCard({
 }
 
 export function Practice({ question }: { question: Question }) {
-  const [stage, setStage] = useState<'square' | 'signs' | 'factor'>('square')
+  const [stage, setStage] = useState<'square' | 'signs' | 'factor' | 'adaptive'>('square')
+  const [profile, setProfile] = useState(() => startProfile(question.target))
+  const [round, setRound] = useState<Pick<ReturnType<typeof select>, 'exercise' | 'review'> & { targeted: boolean; id: number }>()
+  const [origin, setOrigin] = useState<'square' | 'signs' | 'factor'>('square')
+  function record(attempt: Observation, completed?: Observation[]) {
+    setProfile(previous => {
+      const updated = observe(previous, attempt)
+      return completed && round ? finish(updated, round.exercise, completed, round.review) : updated
+    })
+  }
+  function advance() {
+    const transferFrom = round && !round.exercise.transfer ? round.exercise : undefined
+    const selected = select(profile, transferFrom)
+    setRound({ exercise: selected.exercise, review: selected.review, targeted: profile.pending.length > 0, id: profile.history.length })
+    setProfile(selected.profile)
+    next('adaptive')
+  }
   const [factorStarted, setFactorStarted] = useState(false)
   function next(value: typeof stage) {
+    if (value === 'adaptive' && stage !== 'adaptive') setOrigin(stage)
     if (value === 'factor') setFactorStarted(true)
     setStage(value)
     window.scrollTo(0, 0)
@@ -97,7 +116,7 @@ export function Practice({ question }: { question: Question }) {
       <div className="intro">
         <div>
           <h1 id="practice-title" tabIndex={-1}>
-            {stage === 'signs' ? (
+            {stage === 'adaptive' ? <>Adaptive <span>practice</span></> : stage === 'signs' ? (
               <>
                 Which <span>signs fit?</span>
               </>
@@ -108,7 +127,9 @@ export function Practice({ question }: { question: Question }) {
             )}
           </h1>
           <p>
-            {stage === 'square'
+            {stage === 'adaptive'
+              ? round?.exercise.transfer ? 'Apply the same idea to a different problem.' : 'Make a prediction, test it and repair the rule.'
+              : stage === 'square'
               ? 'Test a new claim and expand the square without the diagram.'
               : stage === 'signs'
                 ? 'Compare a difference of squares with a squared difference.'
@@ -117,13 +138,30 @@ export function Practice({ question }: { question: Question }) {
         </div>
         <img src={mascot} alt="" />
       </div>
-      <div hidden={stage !== 'square'}>
-        <QuestionTask question={question} factor={false} next={() => next('signs')} />
+      <div className="path-nav">
+        {stage === 'adaptive' ? (
+          <button className="path-button" onClick={() => next(origin)}>Back to guided practice</button>
+        ) : (
+          <button className="path-button" onClick={() => round ? next('adaptive') : advance()}>
+            {round ? 'Resume adaptive practice' : 'Start adaptive practice'} <ArrowRight size={16} />
+          </button>
+        )}
       </div>
-      {stage === 'signs' && <Signs next={() => next('factor')} />}
+      {round && (
+        <div hidden={stage !== 'adaptive'}>
+          <Adaptive key={round.id}
+            q={round.exercise} targeted={round.targeted} review={round.review} onAttempt={record} next={advance} />
+        </div>
+      )}
+      <div hidden={stage !== 'square'}>
+        <QuestionTask question={question} factor={false} next={() => next('signs')} record={record} />
+      </div>
+      {(stage === 'signs' || (stage === 'adaptive' && origin === 'signs')) && (
+        <div hidden={stage !== 'signs'}><Signs next={() => next('factor')} record={record} /></div>
+      )}
       {factorStarted && (
         <div hidden={stage !== 'factor'}>
-          <QuestionTask question={question} factor next={() => next('square')} />
+          <QuestionTask question={question} factor next={() => next('square')} record={record} />
         </div>
       )}
       {stage === 'signs' && (
@@ -139,10 +177,12 @@ function QuestionTask({
   question,
   factor,
   next,
+  record,
 }: {
   question: Question
   factor: boolean
   next: () => void
+  record: (attempt: Observation) => void
 }) {
   const { target, claim, a, b } = question
   const [draft, setDraft] = useState('')
@@ -174,6 +214,7 @@ function QuestionTask({
       example,
       explained: Boolean(why.trim()),
     }
+    record(observation(result, entry.assisted))
     setFirst(first ?? entry)
     setLast(entry)
     setCount(count + 1)

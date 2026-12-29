@@ -58,6 +58,12 @@ Try `4x²+6x+6x+9` next. It is equivalent, so the form check uses a separate fal
 
 The [diagnostic rules](src/lessons/diagnosis.ts) suggest one possible explanation using expression structure and exact coefficients. A mismatch is conclusive. Its cause is uncertain. See the [baseline](docs/enhancement-baseline.md) and [coverage and limitations](docs/enhancement-diagnostics.md).
 
+## Try adaptive practice
+
+Choose **Practice → Start adaptive practice**. In a new session, predict whether the sides match at zero. Keep a trial at zero and another at one. Choose **Investigate the gap**, repair the squared sum, then inspect the coefficient proof. **Try a transfer problem** hides the example and changes the expression.
+
+Mistakes in the Practice lessons can change the next investigation. A fresh transfer solved on the first try without clues raises the level, up to level 3. **Start fresh** clears the practice session. See the [selection rules and walkthrough](docs/enhancement-adaptive.md).
+
 ## Verify the build
 
 ```powershell
